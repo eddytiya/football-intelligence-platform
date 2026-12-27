@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
+import { compareCompetitions } from "../utils/competitionOrder";
 import MainLayout from "../components/layout/MainLayout";
 import "../styles/fan-features.css";
 import FootballLoader from "../components/layout/FootballLoader";
@@ -88,9 +89,7 @@ function Matches() {
             }
         });
 
-        return [...seen.values()].sort((a, b) =>
-            a.name.localeCompare(b.name)
-        );
+        return [...seen.values()].sort(compareCompetitions);
     }, [matches]);
 
     const selectedCompetitionData = availableCompetitions.find(

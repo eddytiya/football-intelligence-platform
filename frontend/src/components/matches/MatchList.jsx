@@ -1,3 +1,4 @@
+import { compareCompetitions } from "../../utils/competitionOrder";
 import MatchDateGroup from "./MatchDateGroup";
 import MatchweekOverview from "./MatchweekOverview";
 import CalendarExport from "./CalendarExport";
@@ -102,7 +103,7 @@ function MatchList({
             filteredMatches = filteredMatches.filter((match) => match.away_team_name?.toLowerCase().includes(search));
         }
         if (searchSort === "competition") {
-            filteredMatches.sort((a, b) => (a.competition_name || "").localeCompare(b.competition_name || "") || new Date(a.utc_date) - new Date(b.utc_date));
+            filteredMatches.sort((a, b) => compareCompetitions(a, b) || new Date(a.utc_date) - new Date(b.utc_date));
         } else {
             filteredMatches.sort((a, b) => new Date(a.utc_date) - new Date(b.utc_date));
         }
@@ -219,7 +220,7 @@ function MatchList({
 
                         competitions={Object.values(
                             competitions
-                        )}
+                        ).sort((a, b) => compareCompetitions({ code: a.matches[0]?.competition_code, name: a.competition_name }, { code: b.matches[0]?.competition_code, name: b.competition_name }))}
                         hideCompetitionHeading={Boolean(selectedMatchweek)}
                         autoShowPrediction={showPredictions}
 

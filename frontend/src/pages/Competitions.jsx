@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { forecastLeagues } from "../utils/forecastLeagues";
+import { compareCompetitions } from "../utils/competitionOrder";
 import MainLayout from "../components/layout/MainLayout";
 import FootballLoader from "../components/layout/FootballLoader";
 import { getCompetitions } from "../api/competitionApi";
@@ -40,7 +41,7 @@ function Competitions() {
       `${competition.name} ${forecastLeagues[competition.code] || ""} ${competition.area_name} ${competition.code}`
         .toLowerCase()
         .includes(search.toLowerCase()),
-  );
+  ).sort(compareCompetitions);
 
   return (
     <MainLayout>

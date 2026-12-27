@@ -1,3 +1,4 @@
+import { compareCompetitions } from "../../utils/competitionOrder";
 import DailyBoard from "./DailyBoard";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -159,7 +160,7 @@ export default function DashboardPulse() {
         : tab === "live"
           ? data?.live_matches || []
           : data?.upcoming || []
-      ).map(normaliseFixture),
+      ).map(normaliseFixture).sort((a, b) => compareCompetitions(a, b) || new Date(a.utc_date) - new Date(b.utc_date)),
     [tab, data, results],
   );
   const competitions = [
