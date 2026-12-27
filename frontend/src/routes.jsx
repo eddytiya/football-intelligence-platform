@@ -1,3 +1,5 @@
+import SportsHome from "./pages/SportsHome";
+import Cricket from "./pages/Cricket";
 import AppStart from "./pages/AppStart";
 import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 
@@ -40,7 +42,9 @@ function AppRoutes() {
             <PageLoadTransition><Routes>
 
                 <Route path="/" element={<Landing />} />
-                <Route path="/app" element={hasSession() ? <Navigate to="/dashboard" replace /> : <AppStart />} />
+                <Route path="/app" element={hasSession() ? <Navigate to="/sports" replace /> : <AppStart />} />
+                <Route path="/sports" element={<ProtectedRoute><SportsHome /></ProtectedRoute>} />
+                <Route path="/cricket" element={<ProtectedRoute><Cricket /></ProtectedRoute>} />
                 <Route path="/login" element={<Auth mode="login" />} />
                 <Route path="/register" element={<Auth mode="register" />} />
                 <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />

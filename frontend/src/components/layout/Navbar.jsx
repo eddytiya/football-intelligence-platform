@@ -53,6 +53,7 @@ function Navbar() {
                 <NavMenu account={account} />
 
                 <div className="nav-actions">
+                    <NavLink className="sport-switch" to="/sports">Sports</NavLink>
                     <ThemeToggle />
                     <SearchBox />
                     {account && <NotificationBell />}

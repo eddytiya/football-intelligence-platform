@@ -28,7 +28,7 @@ function Auth({ mode }) {
             if (isLogin) {
                 localStorage.setItem("football-auth", JSON.stringify(payload));
                 window.dispatchEvent(new Event("football-auth-updated"));
-                navigate("/dashboard");
+                navigate("/sports");
             } else {
                 navigate("/login", { replace: true, state: { message: "Account created. Sign in with your email and password." } });
             }
@@ -42,7 +42,7 @@ function Auth({ mode }) {
     return <main className="auth-page">
         <section className="auth-panel">
             <div className="auth-appearance"><ThemeToggle /></div>
-            <Link className="auth-brand" to="/"><Logo /><span>Football Intelligence Platform<small>Your matchday, understood.</small></span></Link>
+            <Link className="auth-brand" to="/"><Logo /><span>Sports Intelligence<small>Your matchday, understood.</small></span></Link>
             <h1>{isLogin ? "Welcome back." : "Build your matchday."}</h1>
             <p>{isLogin ? "Sign in to follow fixtures, forecasts and football intelligence from one private matchday hub." : "Create an account to begin saving your personalised football experience."}</p>
             <form onSubmit={submit}>

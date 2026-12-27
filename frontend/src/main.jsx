@@ -14,6 +14,7 @@ import "./styles/football-theme.css";
 import "./styles/fonts.css";
 import "./styles/stadium-appearance.css";
 import "./styles/mobile.css";
+import "./styles/sports.css";
 
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js").catch(console.warn);

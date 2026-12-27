@@ -1,0 +1,23 @@
+.sports-home { min-height:100svh; padding:24px max(20px,calc((100vw - 1080px)/2)); background:var(--flood-bg); color:var(--flood-text); font-family:var(--flood-body); }
+.sports-home header { display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:1px solid var(--flood-line); padding-bottom:20px; }
+.sports-home header a, .sport-switch { display:flex; align-items:center; gap:10px; color:var(--flood-text); text-decoration:none; font-weight:700; }
+.sports-home header svg { width:28px; height:28px; }
+.sports-intro { padding:clamp(34px,7vw,90px) 0 32px; }
+.sports-intro span { font-size:12px; font-weight:700; letter-spacing:.12em; color:var(--flood-accent); }
+.sports-intro h1 { font:700 clamp(42px,7vw,84px)/1.08 var(--flood-display); margin:12px 0; }
+.sports-intro p { color:var(--flood-muted); max-width:48ch; line-height:1.6; }
+.sport-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+.sport-option { min-height:250px; display:flex; flex-direction:column; align-items:flex-start; position:relative; padding:28px; border:1px solid var(--flood-line); border-radius:18px; text-decoration:none; color:var(--flood-text); background:var(--flood-panel); }
+.sport-option:hover, .sport-option:focus-visible { outline:2px solid var(--flood-accent); outline-offset:2px; }
+.sport-option.cricket { background:var(--flood-raised); }
+.sport-option .sport-icon { width:52px; height:52px; color:var(--flood-accent); margin-bottom:24px; }
+.sport-option > svg:last-child { position:absolute; right:24px; top:28px; }
+.sport-option h2, .cricket-page h2 { font:700 28px/1.2 var(--flood-display); margin:0 0 8px; }
+.sport-option p, .cricket-credit { color:var(--flood-muted); margin:0; line-height:1.5; }
+.cricket-filters { display:flex; gap:16px; flex-wrap:wrap; margin-bottom:32px; }
+.cricket-filters label { display:grid; gap:6px; flex:1; min-width:130px; font-size:14px; }
+.cricket-filters select, .cricket-page button { background:var(--flood-panel); color:var(--flood-text); border:1px solid var(--flood-line); border-radius:8px; padding:12px; min-height:44px; font:inherit; }
+.cricket-results article { display:grid; grid-template-columns:110px 2fr 1.5fr; gap:12px; padding:16px 0; border-top:1px solid var(--flood-line); align-items:center; }
+.cricket-results small, .cricket-results time, .cricket-page h2 small { color:var(--flood-muted); font-size:13px; }
+.cricket-credit { margin-top:30px; font-size:13px; }
+@media(max-width:650px) { .sport-options { grid-template-columns:1fr; } .sport-option { min-height:180px; padding:20px; } .cricket-results article { grid-template-columns:1fr; gap:5px; } }

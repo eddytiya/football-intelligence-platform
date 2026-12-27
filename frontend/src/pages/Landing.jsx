@@ -33,7 +33,7 @@ export default function Landing() {
         <Link className="landing-brand" to="/">
           <Logo />
           <span>
-            Football Intelligence Platform
+            Sports Intelligence
             <small>Your matchday, understood.</small>
           </span>
         </Link>
@@ -120,7 +120,7 @@ export default function Landing() {
         </Link>
       </section>
       <footer className="flood-landing-footer">
-        <span>Football Intelligence Platform · 2026</span>
+        <span>Sports Intelligence · 2026</span>
         <span>Model estimates, not guarantees.</span>
         <a href="https://www.footylogos.com/">Crest assets: FootyLogos</a>
       </footer>
