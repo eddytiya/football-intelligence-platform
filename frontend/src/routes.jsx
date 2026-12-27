@@ -1,3 +1,4 @@
+import AppStart from "./pages/AppStart";
 import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 
 import Landing from "./pages/Landing";
@@ -39,6 +40,7 @@ function AppRoutes() {
             <PageLoadTransition><Routes>
 
                 <Route path="/" element={<Landing />} />
+                <Route path="/app" element={hasSession() ? <Navigate to="/dashboard" replace /> : <AppStart />} />
                 <Route path="/login" element={<Auth mode="login" />} />
                 <Route path="/register" element={<Auth mode="register" />} />
                 <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />

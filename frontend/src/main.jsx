@@ -13,6 +13,11 @@ import "./styles/feature-layout.css";
 import "./styles/football-theme.css";
 import "./styles/fonts.css";
 import "./styles/stadium-appearance.css";
+import "./styles/mobile.css";
+
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").catch(console.warn);
+}
 
 ReactDOM.createRoot(document.getElementById("root")).render(
     <React.StrictMode>

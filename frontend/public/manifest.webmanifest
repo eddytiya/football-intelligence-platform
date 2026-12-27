@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Football Intelligence Platform",
+  "short_name": "Matchday",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#10281b",
+  "theme_color": "#10281b",
+  "icons": [
+    {"src":"/football-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"/football-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ],
+  "shortcuts": [
+    {"name":"Matches","url":"/matches"},
+    {"name":"Predictions","url":"/predictions"},
+    {"name":"Leagues and cups","url":"/competitions"}
+  ]
+}

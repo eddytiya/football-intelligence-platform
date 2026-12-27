@@ -5,6 +5,7 @@ import Logo from "./Logo";
 import SearchBox from "./SearchBox";
 import NotificationBell from "./NotificationBell";
 import AccountMenu from "./AccountMenu";
+import MobileTabs from "./MobileTabs";
 import NavMenu from "./NavMenu";
 import ThemeToggle from "./ThemeToggle";
 import apiClient from "../../api/apiClient";
@@ -38,9 +39,10 @@ function Navbar() {
 
     return (
         <nav className="custom-navbar">
+            <MobileTabs account={account} />
             <div className="navbar-container">
 
-                <NavLink to={account ? "/dashboard" : "/"} className="logo">
+                <NavLink to={account ? "/dashboard" : "/"} className="logo" aria-label="Football Intelligence Platform home">
                     <Logo />
                     <div className="brand-text">
                         <h3>Football Intelligence Platform</h3>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { FiArrowUpRight } from "react-icons/fi";
+import AppAccess from "../components/layout/AppAccess";
 import Logo from "../components/layout/Logo";
 import ThemeToggle, { useStadiumTheme } from "../components/layout/ThemeToggle";
 import BroadcastMatchup from "../components/matches/BroadcastMatchup";
@@ -65,6 +66,7 @@ export default function Landing() {
               Already a supporter? Sign in
             </Link>
           </div>
+          <AppAccess />
           <div className="flood-landing-proof">
             <strong>Football is unpredictable.</strong>
             <p>

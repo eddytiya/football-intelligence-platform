@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { login, register } from "../api/authApi";
 import "./Auth.css";
 import Logo from "../components/layout/Logo";
+import AppAccess from "../components/layout/AppAccess";
 import ClubCrest from "../components/ClubCrest";
 import ThemeToggle from "../components/layout/ThemeToggle";
 
@@ -52,6 +53,7 @@ function Auth({ mode }) {
                 <button disabled={loading} type="submit">{loading ? "Please wait…" : isLogin ? "Enter matchday hub" : "Create account"}</button>
             </form>
             <footer>{isLogin ? <>New here? <Link to="/register">Create an account</Link></> : <>Already have an account? <Link to="/login">Sign in</Link></>}</footer>
+            {isLogin && <AppAccess qr />}
         </section>
         <aside className="auth-visual">
             <a className="stadium-day-credit" href="/images/stadiums/credits.html#arsenal" target="_blank" rel="noopener noreferrer">Daylight photo credit</a>

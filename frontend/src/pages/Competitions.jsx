@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
+import { forecastLeagues } from "../utils/forecastLeagues";
 import MainLayout from "../components/layout/MainLayout";
 import FootballLoader from "../components/layout/FootballLoader";
 import { getCompetitions } from "../api/competitionApi";
@@ -36,7 +37,7 @@ function Competitions() {
   const visibleCompetitions = competitions.filter(
     (competition) =>
       (area === "all" || competition.area_name === area) &&
-      `${competition.name} ${competition.area_name} ${competition.code}`
+      `${competition.name} ${forecastLeagues[competition.code] || ""} ${competition.area_name} ${competition.code}`
         .toLowerCase()
         .includes(search.toLowerCase()),
   );
@@ -63,10 +64,10 @@ function Competitions() {
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search competition or country..."
+            aria-label="Search leagues, cups or countries" placeholder="Search leagues, cups or countries"
           />
           <select
-            value={area}
+            aria-label="Country or region" value={area}
             onChange={(event) => setArea(event.target.value)}
           >
             <option value="all">All areas</option>
@@ -76,7 +77,7 @@ function Competitions() {
               </option>
             ))}
           </select>
-          <span>{visibleCompetitions.length} results</span>
+          {!loading && <span>{visibleCompetitions.length} results</span>}
         </div>
 
         {loading ? (
@@ -98,7 +99,8 @@ function Competitions() {
                 </div>
                 <div className="competition-card-title">
                   <span>{competition.area_name}</span>
-                  <h2>{competition.name}</h2>
+                  <h2>{forecastLeagues[competition.code] || competition.name}</h2>
+                  <small>{forecastLeagues[competition.code] ? "Prediction coverage" : "Fixtures and results"}</small>
                 </div>
                 <div className="competition-stats">
                   <div>

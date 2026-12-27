@@ -1,0 +1,70 @@
+.phone-tabs { display:none; }
+.phone-sheet { margin:auto auto 0; width:min(100%,540px); max-width:100%; max-height:85dvh; padding:0; border:0; border-radius:20px 20px 0 0; background:var(--flood-panel); color:var(--flood-text); }
+.phone-sheet::backdrop { background:#04130ebb; }
+body:has(.phone-sheet[open]) { overflow:hidden; }
+.phone-sheet section { padding:12px 20px max(18px,env(safe-area-inset-bottom)); }
+.phone-sheet header { display:flex; align-items:center; justify-content:space-between; }
+.phone-sheet h2 { margin:0; font:700 28px var(--flood-display); }
+.phone-sheet button { background:none; border:0; color:inherit; width:44px; height:44px; font-size:22px; }
+.phone-sheet nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:16px; }
+.phone-sheet a { display:flex; align-items:center; color:inherit; text-decoration:none; font-size:14px; font-weight:600; min-height:52px; border-top:1px solid var(--flood-line); }
+.phone-sheet .active { color:var(--flood-accent); }
+.app-access { display:flex; align-items:center; gap:18px; max-width:420px; margin-top:12px; font-size:14px; }
+.auth-panel .app-access { border-top:1px solid var(--flood-line); margin-top:24px; padding-top:20px; }
+.app-access img { display:block; width:clamp(104px,30vw,144px); height:auto; }
+.app-access p { margin:4px 0; color:var(--flood-muted); font:400 13px/1.5 var(--flood-body); }
+.app-access a, .app-access button { display:flex; align-items:center; min-height:44px; gap:6px; background:none; padding:0; border:0; color:var(--flood-accent); font:600 14px var(--flood-body); text-decoration:none; text-align:left; }
+.app-access svg { flex-shrink:0; }
+.app-access button:hover, .app-access a:hover { text-decoration:underline; }
+body .auth-panel:has(.app-access) .auth-brand { margin-bottom:30px; }
+@media(max-width:900px) {
+  .app-shell .custom-navbar .flood-navigation { display:none; }
+  .app-shell { padding-bottom:calc(72px + env(safe-area-inset-bottom)); }
+  .phone-tabs { display:grid; grid-template-columns:1fr 1.12fr 1.36fr 1fr .9fr; position:fixed; z-index:1000; bottom:0; left:0; right:0; padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background:var(--flood-nav); border-top:1px solid var(--flood-line); }
+  .phone-tabs a, .phone-tabs button { min-width:0; min-height:64px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:5px; color:var(--flood-muted); background:none; border:0; border-top:3px solid transparent; padding:0 0 3px; text-decoration:none; font:600 clamp(10px,2.8vw,12px)/1.25 var(--flood-body); }
+  .phone-tabs svg { width:21px; height:21px; }
+  .phone-tabs .active { border-top-color:currentColor; color:var(--flood-accent); }
+  body .auth-panel { min-width:0; padding:calc(18px + env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom)); }
+  body .auth-panel form { gap:14px; }
+  body .auth-panel input, .app-shell input, .app-shell select { font-size:16px; min-height:44px; }
+  body .auth-panel > p { margin:10px 0 18px; }
+  body .auth-panel .auth-brand { margin-bottom:25px; }
+  .auth-panel .app-access { gap:12px; }
+  .app-shell main { min-width:0; }
+  .app-shell :is(button,a,input,select) { scroll-margin-bottom:90px; }
+  .app-shell .custom-navbar { padding-top:env(safe-area-inset-top); }
+}
+.app-start { background:var(--flood-bg); color:var(--flood-text); max-width:640px; margin:auto; padding:calc(24px + env(safe-area-inset-top)) 22px 48px; font-family:var(--flood-body); }
+.app-start > a, .app-start > div { display:flex; align-items:center; gap:14px; font-weight:600; font-size:14px; }
+.app-start a:not(.flood-button) { color:var(--flood-accent); text-decoration:none; }
+.app-start h1 { font:700 clamp(42px,9vw,62px)/1.1 var(--flood-display); margin:36px 0 12px; }
+.app-start > p { color:var(--flood-muted); line-height:1.55; }
+.app-start h2 { font:700 26px/1.2 var(--flood-display); margin:30px 0 12px; }
+.app-start ul { list-style:none; padding:0; }
+.app-start li { display:flex; align-items:center; gap:16px; padding:12px 0; border-top:1px solid var(--flood-line); font-weight:600; font-size:15px; }
+.app-start li :is(img,svg) { width:30px; height:30px; object-fit:contain; }
+@media(max-width:650px) {
+  body .app-shell .navbar-container .nav-actions { grid-column:2; grid-row:1; gap:6px; }
+  body .app-shell .navbar-container .logo { min-width:0; }
+  body .app-shell .navbar-container .brand-text { display:none; }
+  body .app-shell .navbar-container .logo::after { content:"Matchday"; font:700 19px var(--flood-display); color:var(--flood-text); }
+  body .app-shell .navbar-container .stadium-theme-switch button { min-width:36px; min-height:38px; }
+  body .app-shell .competitions-page .competition-controls { grid-template-columns:minmax(0,1fr) auto; }
+  body .app-shell .competition-controls input { grid-column:1/-1; width:100%; min-width:0; }
+  body .app-shell .competition-controls span { color:var(--flood-muted); }
+  .app-shell .account-page { overflow-wrap:anywhere; }
+  .app-shell .account-page :is(article,section,div) { min-width:0; max-width:100%; }
+  .app-shell .account-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:355px) {
+  body .app-shell .navbar-container .logo::after { display:none; }
+}
+body .app-shell .competition-stats strong { color:var(--flood-text); }
+body .app-shell .competition-stats span { color:var(--flood-muted); }
+body .app-shell .competition-card-link { padding-inline:14px; }
+@media(max-width:650px) {
+  body .app-shell .competitions-page .competition-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; }
+  body .app-shell .competition-controls > span { grid-column:2; }
+  body .app-shell .competition-grid { grid-template-columns:minmax(0,1fr); }
+  body .app-shell .competition-card { min-width:0; }
+}
