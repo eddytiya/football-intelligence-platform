@@ -1,4 +1,6 @@
 """Performance uses verified immutable server forecasts, never legacy predictions."""
+from datetime import datetime, timezone
+from app.services.prediction.admin_review import utc
 from collections import Counter
 from types import SimpleNamespace
 from app.models.match import Match
@@ -10,9 +12,13 @@ class PredictionAnalyticsRepository:
     def __init__(self, db):
         seen = set()
         self.rows = []
-        for snapshot, match in db.query(ForecastSnapshot, Match).join(Match, Match.id == ForecastSnapshot.match_id).order_by(ForecastSnapshot.generated_at).all():
+        self.today = []
+        today = datetime.now(timezone.utc).date()
+        for snapshot, match in db.query(ForecastSnapshot, Match).join(Match, Match.id == ForecastSnapshot.match_id).filter(ForecastSnapshot.kind == "pre_match").order_by(ForecastSnapshot.generated_at, ForecastSnapshot.id).all():
             if match.id not in seen and genuine_snapshot(snapshot, match):
                 seen.add(match.id)
+                if utc(match.utc_date).date() == today:
+                    self.today.append(snapshot)
                 self.rows.append((snapshot, actual_outcome(match)))
 
     def get_total_predictions(self):
@@ -26,7 +32,7 @@ class PredictionAnalyticsRepository:
 
     def get_accuracy(self):
         settled = sum(actual is not None for _, actual in self.rows)
-        return round(100 * self.get_correct_predictions() / settled, 2) if settled else 0.0
+        return round(100 * self.get_correct_predictions() / settled, 2) if settled else None
 
     def get_prediction_distribution(self):
         return dict(Counter(snapshot.payload['predicted_outcome'] for snapshot, _ in self.rows))

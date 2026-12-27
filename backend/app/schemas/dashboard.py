@@ -13,7 +13,7 @@ class SummaryStatisticsResponse(BaseModel):
     correct_predictions: int
     incorrect_predictions: int
     today_predictions: int
-    accuracy: float
+    accuracy: float | None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -50,7 +50,7 @@ class ModelPerformanceResponse(BaseModel):
     Model performance summary.
     """
 
-    accuracy: float
+    accuracy: float | None
     total_predictions: int
 
     model_config = ConfigDict(from_attributes=True)

@@ -42,7 +42,7 @@ class PredictionAccuracyResponse(BaseModel):
     Overall prediction accuracy statistics.
     """
 
-    accuracy: float
+    accuracy: float | None
     total_predictions: int
     correct_predictions: int
     incorrect_predictions: int

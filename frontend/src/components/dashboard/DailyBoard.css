@@ -1,0 +1,19 @@
+.daily-board { margin-top: 34px; color: var(--flood-text); font-variant-numeric: tabular-nums; }
+.daily-board small, .daily-row time, .daily-row b { color: var(--flood-muted); }
+.daily-record { display:flex; flex-wrap:wrap; gap:8px 20px; padding:14px 0; font-size:14px; }
+.daily-record b { margin-left:auto; }
+.daily-row { display:grid; grid-template-columns:52px 2fr 1fr 84px; gap:14px; align-items:center; padding:15px 0; border-top:1px solid var(--flood-line); color:inherit; text-decoration:none; font-size:14px; }
+.daily-row:hover, .daily-row:focus-visible { background:var(--flood-raised); }
+.daily-row b { text-align:right; font-size:13px; }
+.daily-row [data-result="Correct"], .daily-board button { color:var(--flood-accent); }
+.daily-row [data-result="Incorrect"] { color:var(--flood-text); }
+.daily-board button { background:none; border:0; padding:12px 0; min-height:44px; font:inherit; font-weight:600; cursor:pointer; }
+.daily-board button:hover { text-decoration:underline; }
+@media(max-width:760px) {
+  .daily-row { grid-template-columns: minmax(0,1fr) auto; gap:6px 10px; }
+  .daily-row time { grid-area:1/2; text-align:right; }
+  .daily-row span { font-size:13px; }
+  .daily-record { gap:6px 12px; font-size:13px; }
+  .daily-record strong, .daily-record b { flex-basis:100%; }
+  .daily-board .flood-section-heading { flex-wrap:wrap; gap:6px; }
+}

@@ -1,5 +1,8 @@
+from app.repositories.prediction_analytics_repository import PredictionAnalyticsRepository
 from collections import Counter
-from datetime import date, datetime, timedelta
+from time import monotonic
+from threading import Lock
+from datetime import datetime, timedelta
 from app.models.match import Match
 from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
@@ -8,6 +11,28 @@ from app.models.competition import Competition
 from app.models.player import Player
 from app.models.prediction import Prediction
 from app.models.prediction_evaluation import PredictionEvaluation
+
+
+_race_lock = Lock()
+_race_cache = {}
+
+
+def _league_race(db):
+    """Share the expensive public season simulation for five minutes per engine."""
+    from app.services.competition_intelligence import CompetitionIntelligenceService
+
+    engine = db.get_bind()
+    with _race_lock:
+        cached = _race_cache.get(engine)
+        if cached and monotonic() < cached[0]:
+            return cached[1]
+        league = db.query(Competition).filter(Competition.name == "Premier League").first()
+        if not league:
+            return [], None
+        report = CompetitionIntelligenceService(db).get_intelligence(league.id, simulations=500)
+        result = report.get("table", [])[:4], report.get("strength_basis")
+        _race_cache[engine] = (monotonic() + 300, result)
+        return result
 
 
 class DashboardRepository:
@@ -23,45 +48,38 @@ class DashboardRepository:
         Get summary statistics for the dashboard.
         """
 
-        total_predictions = (
-            self.db.query(Prediction)
-            .count()
-        )
-
-        correct_predictions = (
-            self.db.query(PredictionEvaluation)
-            .filter(PredictionEvaluation.correct.is_(True))
-            .count()
-        )
-
-        incorrect_predictions = (
-            self.db.query(PredictionEvaluation)
-            .filter(PredictionEvaluation.correct.is_(False))
-            .count()
-        )
-
-        today_predictions = (
-            self.db.query(Prediction)
-            .filter(
-                func.date(Prediction.predicted_at) == date.today()
-            )
-            .count()
-        )
-
-        accuracy = 0.0
-
-        if total_predictions > 0:
-            accuracy = round(
-                (correct_predictions / total_predictions) * 100,
-                2,
-            )
-
+        stats = PredictionAnalyticsRepository(self.db)
         return {
-            "total_predictions": total_predictions,
-            "correct_predictions": correct_predictions,
-            "incorrect_predictions": incorrect_predictions,
-            "today_predictions": today_predictions,
-            "accuracy": accuracy,
+            "total_predictions": stats.get_total_predictions(),
+            "correct_predictions": stats.get_correct_predictions(),
+            "incorrect_predictions": stats.get_incorrect_predictions(),
+            "today_predictions": len(stats.today),
+            "accuracy": stats.get_accuracy(),
+        }
+
+    def get_forecast_board(self):
+        stats = PredictionAnalyticsRepository(self.db)
+        correct = stats.get_correct_predictions()
+        incorrect = stats.get_incorrect_predictions()
+        actuals = {row.id: actual for row, actual in stats.rows}
+        snapshots = {row.match_id: row for row in stats.today}
+        fixtures = self.db.query(Match).options(
+            joinedload(Match.home_team), joinedload(Match.away_team)
+        ).filter(Match.id.in_(snapshots.keys())).order_by(Match.utc_date, Match.id)
+        picks = []
+        for match in fixtures:
+            row = snapshots[match.id]
+            actual = actuals[row.id]
+            prediction = row.payload["predicted_outcome"]
+            picks.append({
+                "id": match.id, "kickoff": match.utc_date,
+                "home": match.home_team.name, "away": match.away_team.name,
+                "pick": prediction, "actual": actual,
+            })
+        return {
+            "today": picks, "accuracy": stats.get_accuracy(),
+            "correct": correct, "incorrect": incorrect,
+            "pending": stats.get_total_predictions() - correct - incorrect,
         }
 
     def get_recent_predictions(self, limit: int = 10):
@@ -150,31 +168,8 @@ class DashboardRepository:
         Returns model performance statistics.
         """
 
-        total_predictions = (
-            self.db.query(Prediction)
-            .count()
-        )
-
-        correct_predictions = (
-            self.db.query(PredictionEvaluation)
-            .filter(
-                PredictionEvaluation.correct.is_(True)
-            )
-            .count()
-        )
-
-        accuracy = 0.0
-
-        if total_predictions > 0:
-            accuracy = round(
-                (correct_predictions / total_predictions) * 100,
-                2,
-            )
-
-        return {
-            "accuracy": accuracy,
-            "total_predictions": total_predictions,
-        }
+        stats = PredictionAnalyticsRepository(self.db)
+        return {"accuracy": stats.get_accuracy(), "total_predictions": stats.get_total_predictions()}
 
     @staticmethod
     def _match_payload(match):
@@ -241,21 +236,13 @@ class DashboardRepository:
             match = next(item for item in next_two_weeks if congested_team_id in (item.home_team_id, item.away_team_id))
             congested_team = match.home_team if match.home_team_id == congested_team_id else match.away_team
 
-        premier_league = self.db.query(Competition).filter(Competition.name == "Premier League").first()
-        race = []
-        race_basis = None
-        if premier_league:
-            # Local import avoids a dependency cycle at module import time.
-            from app.services.competition_intelligence import CompetitionIntelligenceService
-            intelligence = CompetitionIntelligenceService(self.db).get_intelligence(premier_league.id, simulations=500)
-            race = intelligence.get("table", [])[:4]
-            race_basis = intelligence.get("strength_basis")
-
-        squad_teams = self.db.query(Player.team_id).filter(Player.api_id < 0).distinct().count()
-        squad_players = self.db.query(Player).filter(Player.api_id < 0).count()
-        latest_squad_update = self.db.query(func.max(Player.last_updated)).filter(Player.api_id < 0).scalar()
+        race, race_basis = _league_race(self.db)
+        squad_teams, squad_players, latest_squad_update = self.db.query(
+            func.count(func.distinct(Player.team_id)), func.count(Player.id), func.max(Player.last_updated)
+        ).filter(Player.api_id < 0).one()
         return {
             "generated_at": now,
+            "forecasts": self.get_forecast_board(),
             "featured": self._match_payload(featured) if featured else None,
             "live_matches": [self._match_payload(match) for match in live],
             "upcoming": [self._match_payload(match) for match in scheduled[:10]],

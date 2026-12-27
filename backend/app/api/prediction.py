@@ -227,9 +227,18 @@ def get_todays_predictions(
     Return today's predictions.
     """
 
-    prediction_service = PredictionService(db)
-
-    return prediction_service.get_todays_predictions()
+    from app.repositories.prediction_analytics_repository import PredictionAnalyticsRepository
+    return [
+        PredictionDetail(
+            id=row.id, match_id=row.match_id, model_name=row.model_version,
+            prediction=row.payload["predicted_outcome"],
+            home_probability=row.payload["home_win_probability"],
+            draw_probability=row.payload["draw_probability"],
+            away_probability=row.payload["away_win_probability"],
+            predicted_at=row.generated_at, verification_status="verified_pre_match",
+        )
+        for row in PredictionAnalyticsRepository(db).today
+    ]
 
 
 # ==========================================================

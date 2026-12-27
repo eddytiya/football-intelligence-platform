@@ -2,7 +2,7 @@ import asyncio
 import contextlib
 import logging
 from contextlib import asynccontextmanager
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -52,18 +52,49 @@ from app.services.notifications.notification_service import create_notification
 logger = logging.getLogger(__name__)
 
 
+def archive_daily_forecasts():
+    """Archive once per fixture, including matches no visitor has opened."""
+    from fastapi import HTTPException
+    from app.api.prediction import get_historical_prediction
+
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    tomorrow = datetime.combine(now.date() + timedelta(days=1), datetime.min.time())
+    with SessionLocal() as db:
+        archived = db.query(ForecastSnapshot.match_id).filter(ForecastSnapshot.kind == "pre_match")
+        fixtures = db.query(Match.id).filter(
+            Match.status.in_(["TIMED", "SCHEDULED"]),
+            Match.utc_date > now, Match.utc_date < tomorrow,
+            ~Match.id.in_(archived),
+        ).order_by(Match.utc_date).all()
+        for (match_id,) in fixtures:
+            try:
+                get_historical_prediction(match_id, db)
+            except HTTPException as exc:
+                db.rollback()
+                logger.warning("Skipping forecast %s: %s", match_id, exc.detail)
+            except Exception:
+                db.rollback()
+                logger.exception("Forecast failed for match %s", match_id)
+
+
 async def live_score_sync_loop():
     """Refresh provider scores at a conservative, free-tier-safe interval."""
     interval_seconds = max(settings.LIVE_SCORE_SYNC_INTERVAL_MINUTES, 5) * 60
+    cursor = 0
     while True:
         db = SessionLocal()
         try:
             result = await asyncio.to_thread(LiveScoreSync(db).run)
             logger.info("Live score sync complete: %s", result)
+            cursor = await asyncio.to_thread(LiveScoreSync(db).catch_up, cursor)
         except Exception:
             logger.exception("Live score sync failed")
         finally:
             db.close()
+        try:
+            await asyncio.to_thread(archive_daily_forecasts)
+        except Exception:
+            logger.exception("Daily forecasts failed")
         await asyncio.sleep(interval_seconds)
 
 

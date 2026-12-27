@@ -1,3 +1,4 @@
+import DailyBoard from "./DailyBoard";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { FiArrowUpRight, FiSearch, FiStar } from "react-icons/fi";
@@ -246,6 +247,7 @@ export default function DashboardPulse() {
             </footer>
           </section>
         </div>
+        <DailyBoard board={data?.forecasts} />
         <div className="flood-workspace">
           <section>
             <div className="flood-section-heading">

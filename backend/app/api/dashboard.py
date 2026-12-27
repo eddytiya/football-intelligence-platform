@@ -1,3 +1,5 @@
+from threading import Lock
+from time import monotonic
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
@@ -87,7 +89,19 @@ def get_dashboard(
     return service.get_dashboard()
 
 
+# Only public, user-independent data is shared between requests.
+_board_lock = Lock()
+_board_cache = {}
+
+
 @router.get("/command-centre")
 def get_command_centre(db: Session = Depends(get_db)):
     """Live dashboard payload built solely from currently stored football data."""
-    return DashboardService(db).get_command_centre()
+    engine = db.get_bind()
+    with _board_lock:
+        cached = _board_cache.get(engine)
+        if cached and monotonic() < cached[0]:
+            return cached[1]
+        board = DashboardService(db).get_command_centre()
+        _board_cache[engine] = (monotonic() + 20, board)
+        return board

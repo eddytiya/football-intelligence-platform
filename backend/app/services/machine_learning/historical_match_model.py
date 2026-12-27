@@ -578,10 +578,15 @@ class HistoricalMatchModel:
         return {2: (1 - draw) * home_non_draw, 1: draw, 0: (1 - draw) * (1 - home_non_draw)}
 
     @staticmethod
-    def _ensemble_probabilities(ml: dict[int, float], elo: dict[int, float], poisson_signal: dict[int, float]) -> dict[int, float]:
-        # We intentionally expose the components below; the ensemble is an
-        # evidence-weighted forecast, not a black-box certainty claim.
-        values = {key: 0.50 * ml.get(key, 0) + 0.25 * elo.get(key, 0) + 0.25 * poisson_signal.get(key, 0) for key in (0, 1, 2)}
+    def _ensemble_probabilities(ml: dict[int, float], elo: dict[int, float], poisson_signal: dict[int, float], *, draw_adjusted=True) -> dict[int, float]:
+        # Freeze the earlier policy for replays before the calibration cutoff.
+        a, b, c = (0.40, 0.30, 0.30) if draw_adjusted else (0.50, 0.25, 0.25)
+        values = {key: a * ml.get(key, 0) + b * elo.get(key, 0) + c * poisson_signal.get(key, 0)
+                  for key in (0, 1, 2)}
+        if draw_adjusted:
+            # Ramp up only when the independent score model supports a draw.
+            support = min(1.0, max(0.0, (poisson_signal.get(1, 0) - 0.25) / 0.07))
+            values[1] *= 1 + 0.30 * support
         total = sum(values.values()) or 1.0
         return {key: value / total for key, value in values.items()}
 
@@ -667,7 +672,11 @@ class HistoricalMatchModel:
             score_prediction = self._score_prediction(home_xg, away_xg)
             elo_probabilities = self._elo_outcome_probabilities(features)
             poisson_probabilities = self._poisson_outcome_probabilities(home_xg, away_xg)
-            ensemble_probabilities = self._ensemble_probabilities(probability_by_class, elo_probabilities, poisson_probabilities)
+            adjusted = (pd.to_datetime(fixture["utc_date"], utc=True).date().isoformat() >= "2026-12-01"
+                        and reference_day.isoformat() >= "2026-12-01")
+            ensemble_probabilities = self._ensemble_probabilities(
+                probability_by_class, elo_probabilities, poisson_probabilities, draw_adjusted=adjusted
+            )
             outcome_code = max(ensemble_probabilities, key=ensemble_probabilities.get)
             coverage = min(home_match, away_match)
             signal_outcomes = [
@@ -679,9 +688,9 @@ class HistoricalMatchModel:
             results.append({
                 **fixture,
                 "feature_schema_version": self.feature_schema_version,
-                "model_version": self.model_version,
+                "model_version": self.model_version + ("-draw-v2" if adjusted else ""),
                 "leakage_protocol_version": self.leakage_protocol_version,
-                "training_data_through": self.training_data_through,
+                "training_data_through": max(str(self.training_data_through), "2026-11-30") if adjusted else self.training_data_through,
                 "history_through": str(last_result.date()),
                 "home_win_probability": round(float(ensemble_probabilities.get(2, 0)), 4),
                 "draw_probability": round(float(ensemble_probabilities.get(1, 0)), 4),

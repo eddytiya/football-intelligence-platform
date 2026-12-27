@@ -12,7 +12,7 @@ from math import exp, factorial
 from random import Random
 import re
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.models.match import Match
 from app.models.competition_team import CompetitionTeam
@@ -80,7 +80,7 @@ class CompetitionIntelligenceService:
         goal_rate_weight = 0.0
 
         for index, season in enumerate(previous):
-            completed = self.db.query(Match).filter(
+            completed = self.db.query(Match).options(joinedload(Match.home_team), joinedload(Match.away_team)).filter(
                 Match.competition_id == competition_id,
                 Match.season_id == season.id,
                 Match.status.in_(FINISHED_STATUSES),
@@ -129,7 +129,7 @@ class CompetitionIntelligenceService:
         if season is None:
             return {"season": None, "data_coverage": 0, "table": [], "upsets": []}
 
-        matches = self.db.query(Match).filter(
+        matches = self.db.query(Match).options(joinedload(Match.home_team), joinedload(Match.away_team)).filter(
             Match.competition_id == competition_id,
             Match.season_id == season.id,
         ).all()

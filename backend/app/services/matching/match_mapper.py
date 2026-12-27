@@ -27,12 +27,16 @@ class MatchMapper:
             match_data["utcDate"]
         )
 
+        home_id = self._home_team_id(match_data)
+        away_id = self._away_team_id(match_data)
+        if not home_id or not away_id or home_id == away_id:
+            raise ValueError("Fixture needs two distinct mapped clubs")
         return Match(
             api_id=str(match_data["id"]),
             competition_id=self._competition_id(match_data),
             season_id=self._season_id(match_data),
-            home_team_id=self._home_team_id(match_data),
-            away_team_id=self._away_team_id(match_data),
+            home_team_id=home_id,
+            away_team_id=away_id,
             utc_date=utc_date,
             match_date=utc_date.date(),
             kick_off=utc_date.time(),

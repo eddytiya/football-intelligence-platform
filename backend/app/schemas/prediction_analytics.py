@@ -11,7 +11,7 @@ class OverallStatisticsResponse(BaseModel):
     total_predictions: int
     correct_predictions: int
     incorrect_predictions: int
-    accuracy: float
+    accuracy: float | None
 
     model_config = ConfigDict(from_attributes=True)
 
